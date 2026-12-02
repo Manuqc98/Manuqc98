@@ -37,6 +37,8 @@ POWERUPS = [
     ("C#/.NET", "purple"), ("PYTHON", "yellow"), ("SQL", "cyan"),
     ("JAVA/SPRING BOOT", "green"), ("TYPESCRIPT", "pink"), ("AGENTES IA", "orange"),
 ]
+# Si el repo de una stage no es publico sale con candado ("PRÓXIMAMENTE");
+# en cuanto se hace publico, la siguiente ejecucion la desbloquea sola.
 STAGES = [
     {"file": "stage-letterwatch", "stage": "1-1", "repo": "letterwatch", "icon": "popcorn",
      "desc": "CRUZA TU WATCHLIST DE LETTERBOXD CON TUS SUSCRIPCIONES DE STREAMING "
@@ -44,7 +46,7 @@ STAGES = [
     {"file": "stage-ai-agents", "stage": "1-2", "repo": "ai-agents", "icon": "robot",
      "desc": "FRAMEWORK MULTI-AGENTE AGNÓSTICO DE LLM Y DE HARNESS (AGENTES, SKILLS Y SPECS): "
              "DE LA DEFINICIÓN DEL PROBLEMA AL CÓDIGO VERIFICADO."},
-    {"file": "stage-alfred", "stage": "1-3", "repo": None, "name": "ALFRED", "icon": "lock",
+    {"file": "stage-alfred", "stage": "1-3", "repo": "alfred", "icon": "hat",
      "desc": "MAYORDOMO PERSONAL CON IA, AUTÓNOMO Y PROACTIVO, VÍA TELEGRAM: VOZ PRIMERO, "
              "HERRAMIENTAS MCP LOCALES Y SEGUNDO CEREBRO."},
 ]
@@ -231,6 +233,10 @@ ICONS = {
               ".YYYYYYYYYY.", ".YYYYDDYYYY.", ".YYYYDDYYYY.", ".YYYYYDYYYY.", ".YYYYYYYYYY.",
               ".YYYYYYYYYY.", "............"],
              {"G": C["grey"], "Y": "#8a84a3", "D": "#110b22"}),
+    "hat": (["............", "............", "...KKKKKK...", "...HKKKKK...", "...HKKKKK...",
+             "...HKKKKK...", "...HKKKKK...", "...PPPPPP...", "...HKKKKK...", ".KKKKKKKKKK.",
+             "KKKKKKKKKKKK", "............"],
+            {"K": C["purple"], "H": "#c9a6ff", "P": C["pink"]}),
 }
 
 # ── PIEZAS COMUNES ────────────────────────────────────────────────────────────
@@ -403,11 +409,11 @@ def section(title: str, color: str, sub: str) -> str:
 def stage(cfg: dict, repo: dict | None) -> str:
     h = 156
     locked = repo is None
-    name = (cfg.get("name") or repo["name"]).upper()
+    name = cfg["repo"].upper()
     accent = C["grey"] if locked else C["cyan"]
     b = []
     keep(22, 22, 134, 134)
-    rows, pal = ICONS[cfg["icon"]]
+    rows, pal = ICONS["lock" if locked else cfg["icon"]]
     b.append(f'<rect x="22" y="22" width="112" height="112" fill="{C["panel"]}" stroke="{accent}" stroke-width="3"/>')
     b.append(sprite(rows, pal, 30, 30, 8))
     x0 = 158
@@ -588,7 +594,7 @@ def main() -> None:
         "continue.svg": continue_card(),
     }
     for cfg in STAGES:
-        repo = st["by_name"].get(cfg["repo"].lower()) if cfg["repo"] else None
+        repo = st["by_name"].get(cfg["repo"].lower())  # None si el repo no es publico
         files[f"{cfg['file']}.svg"] = stage(cfg, repo)
     for fname, label, color in BUTTONS:
         files[f"{fname}.svg"] = button(label, color)
