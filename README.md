@@ -18,7 +18,6 @@
 <p><a href="https://github.com/Manuqc98/ai-agents"><img src="https://raw.githubusercontent.com/Manuqc98/Manuqc98/output/stage-ai-agents.svg" width="100%" alt="STAGE 1-2 · ai-agents · Framework multi-agente agnóstico de LLM y de harness: de la definición del problema al código verificado" /></a></p>
 
 <p><a href="https://github.com/Manuqc98/alfred"><img src="https://raw.githubusercontent.com/Manuqc98/Manuqc98/output/stage-alfred.svg" width="100%" alt="STAGE 1-3 · alfred · Mayordomo personal con IA vía Telegram" /></a></p>
-<p><img src="https://raw.githubusercontent.com/Manuqc98/Manuqc98/output/stage-alfred.svg" width="100%" alt="STAGE 1-3 · alfred · Mayordomo personal con IA vía Telegram" /></p>
 
 <p><img src="https://raw.githubusercontent.com/Manuqc98/Manuqc98/output/powerups.svg" width="100%" alt="POWER-UPS · C#/.NET · Python · SQL · Java/Spring Boot · TypeScript · Agentes IA" /></p>
 
