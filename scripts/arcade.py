@@ -24,31 +24,31 @@ from pathlib import Path
 # ── CONFIG ────────────────────────────────────────────────────────────────────
 USER = "Manuqc98"
 NAME = "MANUEL QUEIRO CASTRO"
-ROLE = "INGENIERO DE SOFTWARE BACKEND"
+ROLE = "BACKEND SOFTWARE ENGINEER"
 CHIPS = [("C#/.NET", "purple"), ("PYTHON", "yellow"), ("SQL", "cyan"), ("JAVA/SPRING BOOT", "green")]
 PLAYER = [
-    ("CLASE", "BACKEND ENGINEER"),
-    ("NIVEL", "7+ AÑOS DE XP"),
-    ("BASE", "A CORUÑA, GALICIA"),
-    ("GREMIO", "IDONEEA"),
+    ("CLASS", "BACKEND ENGINEER"),
+    ("LEVEL", "7+ YEARS OF XP"),
+    ("BASE", "A CORUÑA, SPAIN"),
+    ("GUILD", "IDONEEA"),
 ]
-MOTTO = "CÓDIGO LIMPIO, LOCAL-FIRST Y SOLO LO QUE RESUELVE PROBLEMAS REALES."
+MOTTO = "BUILD CLEAN, KEEP IT LOCAL-FIRST, SHIP WHAT SOLVES REAL PROBLEMS."
 POWERUPS = [
     ("C#/.NET", "purple"), ("PYTHON", "yellow"), ("SQL", "cyan"),
-    ("JAVA/SPRING BOOT", "green"), ("TYPESCRIPT", "pink"), ("AGENTES IA", "orange"),
+    ("JAVA/SPRING BOOT", "green"), ("TYPESCRIPT", "pink"), ("AI AGENTS", "orange"),
 ]
-# Si el repo de una stage no es publico sale con candado ("PRÓXIMAMENTE");
+# Si el repo de una stage no es publico sale con candado ("COMING SOON");
 # en cuanto se hace publico, la siguiente ejecucion la desbloquea sola.
 STAGES = [
     {"file": "stage-letterwatch", "stage": "1-1", "repo": "letterwatch", "icon": "popcorn",
-     "desc": "CRUZA TU WATCHLIST DE LETTERBOXD CON TUS SUSCRIPCIONES DE STREAMING "
-             "Y DESCUBRE QUÉ VER ESTA NOCHE."},
+     "desc": "CROSS-REFERENCE YOUR LETTERBOXD WATCHLIST WITH YOUR STREAMING SUBSCRIPTIONS "
+             "TO SEE WHAT TO WATCH TONIGHT."},
     {"file": "stage-ai-agents", "stage": "1-2", "repo": "ai-agents", "icon": "robot",
-     "desc": "FRAMEWORK MULTI-AGENTE AGNÓSTICO DE LLM Y DE HARNESS (AGENTES, SKILLS Y SPECS): "
-             "DE LA DEFINICIÓN DEL PROBLEMA AL CÓDIGO VERIFICADO."},
+     "desc": "LLM-AGNOSTIC & HARNESS-AGNOSTIC MULTI-AGENT FRAMEWORK (AGENTS, SKILLS AND SPECS) "
+             "FROM PROBLEM DEFINITION TO VERIFIED CODE."},
     {"file": "stage-alfred", "stage": "1-3", "repo": "alfred", "icon": "hat",
-     "desc": "MAYORDOMO PERSONAL CON IA, AUTÓNOMO Y PROACTIVO, VÍA TELEGRAM: VOZ PRIMERO, "
-             "HERRAMIENTAS MCP LOCALES Y SEGUNDO CEREBRO."},
+     "desc": "AUTONOMOUS, PROACTIVE PERSONAL AI BUTLER VIA TELEGRAM: VOICE-FIRST, "
+             "LOCAL MCP TOOLS AND SECOND BRAIN INTEGRATION."},
 ]
 BUTTONS = [("btn-linkedin", "LINKEDIN", "cyan"), ("btn-repos", "REPOS", "green")]
 
@@ -114,7 +114,9 @@ Z ##### ....# ...#. ..#.. .#... #.... #####
 % ##..# ##..# ...#. ..#.. .#... #..## #..##
 * ..... #.#.# .###. ##### .###. #.#.# .....
 = ..... ..... ##### ..... ##### ..... .....
-_ ..... ..... ..... ..... ..... ..... #####
+< ...#. ..#.. .#... #.... .#... ..#.. ...#.
+> .#... ..#.. ...#. ....# ...#. ..#.. .#...
+_..... ..... ..... ..... ..... ..... #####
 · ..... ..... ..... ..#.. ..... ..... .....
 ▶ #.... ##... ###.. ####. ###.. ##... #....
 ▼ ..... ##### .###. .###. ..#.. ..#.. .....
@@ -370,18 +372,18 @@ def player() -> str:
         b.append("".join(f'<rect x="{x}" y="{y + 12}" width="2" height="2" fill="{C["grey"]}"/>'
                          for x in range(x0 + tw(k, 2) + 10, xv - 10, 8)))
         b.append(pix(v, xv, y, 2, [C["cyan"], C["yellow"], C["green"], C["purple"]][i % 4]))
-    b.append(pix("MISIÓN:", x0, 200, 2, C["pink"]))
+    b.append(pix("MISSION:", x0, 200, 2, C["pink"]))
     for i, line in enumerate(wrap(MOTTO, 40)):
-        b.append(pix(line, x0 + 96, 200 + i * 22, 2, C["text"]))
-    label = "PLAYER 1 · " + " · ".join(f"{k}: {v}" for k, v in PLAYER) + f" · MISIÓN: {MOTTO}"
+        b.append(pix(line, x0 + tw("MISSION:", 2) + 12, 200 + i * 22, 2, C["text"]))
+    label = "PLAYER 1 · " + " · ".join(f"{k}: {v}" for k, v in PLAYER) + f" · MISSION: {MOTTO}"
     return svg(W, h, "".join(b), label, 30, 11)
 
 
 def scores(st: dict, today: str) -> str:
     h = 300
-    rows = sorted([(st["contributions"], "CONTRIBUCIONES"), (st["active_days"], "DÍAS ACTIVOS"),
-                   (st["repos"], "REPOS PÚBLICOS"), (st["stars"], "ESTRELLAS"),
-                   (st["followers"], "SEGUIDORES")], key=lambda r: -r[0])
+    rows = sorted([(st["contributions"], "CONTRIBUTIONS"), (st["active_days"], "ACTIVE DAYS"),
+                   (st["repos"], "PUBLIC REPOS"), (st["stars"], "STARS"),
+                   (st["followers"], "FOLLOWERS")], key=lambda r: -r[0])
     b = []
     b.append(big("HIGH SCORES", W / 2, 24, 4, "url(#gt)", "middle"))
     cx = (170, 330, 500)
@@ -393,7 +395,7 @@ def scores(st: dict, today: str) -> str:
         attrs = ' class="blink"' if i == 0 else ""
         b.append(f'<g{attrs}>' + pix(rank, cx[0], y, 2, col) + pix(f"{val:06d}", cx[1], y, 2, col)
                  + pix(name, cx[2], y, 2, col) + "</g>")
-    b.append(pix(f"ACTIVIDAD: ÚLTIMOS 12 MESES · ACT. {today}", W / 2, 272, 2, C["grey"], "middle"))
+    b.append(pix(f"ACTIVITY: LAST 12 MONTHS · UPDATED {today}", W / 2, 272, 2, C["grey"], "middle"))
     label = "HIGH SCORES · " + " · ".join(f"{n}: {v}" for v, n in rows)
     return svg(W, h, "".join(b), label, 40, 21)
 
@@ -417,11 +419,11 @@ def stage(cfg: dict, repo: dict | None) -> str:
     b.append(f'<rect x="22" y="22" width="112" height="112" fill="{C["panel"]}" stroke="{accent}" stroke-width="3"/>')
     b.append(sprite(rows, pal, 30, 30, 8))
     x0 = 158
-    b.append(pix(f"STAGE {cfg['stage']}" + (" · PRIVADO" if locked else ""), x0, 22, 2,
+    b.append(pix(f"STAGE {cfg['stage']}" + (" · PRIVATE" if locked else ""), x0, 22, 2,
                  C["grey"] if locked else C["pink"]))
     b.append(big(name, x0, 44, 4, C["dim"] if locked else "url(#gt)", glow=not locked))
     if locked:
-        b.append(pix("PRÓXIMAMENTE", W - 28, 52, 2, C["pink"], "end", ' class="blink"'))
+        b.append(pix("COMING SOON", W - 28, 52, 2, C["pink"], "end", ' class="blink"'))
     else:
         lang = (repo.get("language") or "CODE").upper()
         col = {"TYPESCRIPT": "cyan", "PYTHON": "yellow"}.get(lang, "purple")
@@ -432,7 +434,7 @@ def stage(cfg: dict, repo: dict | None) -> str:
         b.append(pix("PLAY ▶", W - 28, 56, 2, C["green"], "end", ' class="blink"'))
     for i, line in enumerate(wrap(cfg["desc"], 55)[:3]):
         b.append(pix(line, x0, 88 + i * 22, 2, C["dim"] if locked else C["text"]))
-    label = f"STAGE {cfg['stage']} · {name} · {cfg['desc']}" + (" · PRIVADO, PRÓXIMAMENTE" if locked else "")
+    label = f"STAGE {cfg['stage']} · {name} · {cfg['desc']}" + (" · PRIVATE, COMING SOON" if locked else "")
     return svg(W, h, "".join(b), label, 26, len(name) * 7)
 
 
@@ -441,20 +443,20 @@ def powerups(langs: Counter) -> str:
     b = []
     keep(45, 152, 45 + 750, 170)
     b.append(big("POWER-UPS", 28, 24, 4, C["green"]))
-    b.append(pix("INVENTARIO", W - 28, 34, 2, C["dim"], "end"))
+    b.append(pix("INVENTORY", W - 28, 34, 2, C["dim"], "end"))
     b.append(chip_row(POWERUPS, 80, center=W / 2))
     # barra segmentada con los lenguajes del codigo publico
     top = langs.most_common(4)
     rest = sum(langs.values()) - sum(v for _, v in top)
     if rest > 0:
-        top.append(("OTROS", rest))
+        top.append(("OTHER", rest))
     total = sum(v for _, v in top) or 1
     n = 50
     raw = [v * n / total for _, v in top]
     cnt = [int(r) for r in raw]
     for i in sorted(range(len(raw)), key=lambda i: raw[i] - cnt[i], reverse=True)[: n - sum(cnt)]:
         cnt[i] += 1
-    b.append(pix("CÓDIGO PÚBLICO EN GITHUB", 45, 130, 2, C["dim"]))
+    b.append(pix("PUBLIC CODE ON GITHUB", 45, 130, 2, C["dim"]))
     x, k = 45, 0
     for li, c in enumerate(cnt):
         col = C[LANG_COLORS[li % len(LANG_COLORS)]]
@@ -474,7 +476,7 @@ def powerups(langs: Counter) -> str:
         keep(lx, 190, lx + 12, 202)
         b.append(f'<rect x="{lx:g}" y="190" width="12" height="12" fill="{col}"/>' + pix(t, lx + 18, 189, 2, col))
         lx += w + 22
-    label = ("POWER-UPS · " + " · ".join(p for p, _ in POWERUPS) + " · Código público: "
+    label = ("POWER-UPS · " + " · ".join(p for p, _ in POWERUPS) + " · Public code: "
              + ", ".join(t for t, _ in legend))
     return svg(W, h, "".join(b), label, 34, 5)
 
@@ -552,7 +554,7 @@ def fetch(token: str | None) -> dict:
 
 
 # ── PREVIEW LOCAL ─────────────────────────────────────────────────────────────
-SNAKE_PLACEHOLDER = svg(W, 120, pix("SNAKE: SE GENERA EN GITHUB ACTIONS", W / 2, 54, 2, C["dim"], "middle"),
+SNAKE_PLACEHOLDER = svg(W, 120, pix("SNAKE: GENERATED BY GITHUB ACTIONS", W / 2, 54, 2, C["dim"], "middle"),
                         "snake placeholder")
 
 
@@ -583,14 +585,14 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     st = fetch(os.environ.get("GITHUB_TOKEN"))
-    today = dt.date.today().strftime("%d/%m/%Y")
+    today = dt.date.today().strftime("%Y-%m-%d")
     files = {
         "header.svg": header(),
         "player.svg": player(),
         "scores.svg": scores(st, today),
-        "title-stages.svg": section("STAGE SELECT", "cyan", f"{len(STAGES)} NIVELES · PULSA PARA JUGAR"),
+        "title-stages.svg": section("STAGE SELECT", "cyan", f"{len(STAGES)} STAGES · CLICK TO PLAY"),
         "powerups.svg": powerups(st["languages"]),
-        "title-bonus.svg": section("BONUS STAGE", "pink", "CONTRIBUCIONES DEL ÚLTIMO AÑO"),
+        "title-bonus.svg": section("BONUS STAGE", "pink", "CONTRIBUTIONS · LAST 12 MONTHS"),
         "continue.svg": continue_card(),
     }
     for cfg in STAGES:
