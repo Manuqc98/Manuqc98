@@ -4,21 +4,17 @@
     python scripts/arcade.py               # escribe los SVG en ./dist
     python scripts/arcade.py --preview     # ademas dist/preview.html para verlo en local
 
-Los textos del perfil estan en el bloque CONFIG. Con GITHUB_TOKEN en el entorno
-las contribuciones salen de GraphQL; sin token, de la pagina publica del perfil.
-Solo usa la libreria estandar de Python.
+Los textos del perfil estan en el bloque CONFIG. Solo usa la libreria estandar de Python.
 """
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import html
 import json
 import os
 import random
 import re
 import urllib.request
-from collections import Counter
 from pathlib import Path
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
@@ -33,23 +29,6 @@ PLAYER = [
     ("GUILD", "IDONEEA"),
 ]
 MOTTO = "BUILD CLEAN, KEEP IT LOCAL-FIRST, SHIP WHAT SOLVES REAL PROBLEMS."
-POWERUPS = [
-    ("C#/.NET", "purple"), ("PYTHON", "yellow"), ("SQL", "cyan"),
-    ("JAVA/SPRING BOOT", "green"), ("TYPESCRIPT", "pink"), ("AI AGENTS", "orange"),
-]
-# Si el repo de una stage no es publico sale con candado ("COMING SOON");
-# en cuanto se hace publico, la siguiente ejecucion la desbloquea sola.
-STAGES = [
-    {"file": "stage-letterwatch", "stage": "1-1", "repo": "letterwatch", "icon": "popcorn",
-     "desc": "CROSS-REFERENCE YOUR LETTERBOXD WATCHLIST WITH YOUR STREAMING SUBSCRIPTIONS "
-             "TO SEE WHAT TO WATCH TONIGHT."},
-    {"file": "stage-ai-agents", "stage": "1-2", "repo": "ai-agents", "icon": "robot",
-     "desc": "LLM-AGNOSTIC & HARNESS-AGNOSTIC MULTI-AGENT FRAMEWORK (AGENTS, SKILLS AND SPECS) "
-             "FROM PROBLEM DEFINITION TO VERIFIED CODE."},
-    {"file": "stage-alfred", "stage": "1-3", "repo": "alfred", "icon": "hat",
-     "desc": "AUTONOMOUS, PROACTIVE PERSONAL AI BUTLER VIA TELEGRAM: VOICE-FIRST, "
-             "LOCAL MCP TOOLS AND SECOND BRAIN INTEGRATION."},
-]
 BUTTONS = [("btn-linkedin", "LINKEDIN", "cyan"), ("btn-repos", "REPOS", "green")]
 
 W = 840
@@ -58,7 +37,6 @@ C = {
     "yellow": "#ffd23f", "orange": "#ff9f43", "pink": "#ff4f8b", "cyan": "#3ad6e0",
     "green": "#4cdc3c", "purple": "#a06cf0", "red": "#ff4d4d", "grey": "#5c5478",
 }
-LANG_COLORS = ["cyan", "yellow", "pink", "green", "purple", "orange"]
 
 # ── FUENTE PIXEL 5x7 ──────────────────────────────────────────────────────────
 _F = """
@@ -222,24 +200,6 @@ DEV = [
 ]
 DEV_PAL = {"H": "#4a2c1a", "S": "#f2c48d", "E": "#1b1430", "M": "#c0705a", "T": C["purple"],
            "W": C["text"], "L": "#8a84a3"}
-ICONS = {
-    "popcorn": (["....YW.WY...", "..WYWWYWWY..", ".WWYWWWYWWW.", ".YWWWYWWWYW.", ".RRWWRRWWRR.",
-                 ".RRWWRRWWRR.", "..RWWRRWWR..", "..RWWRRWWR..", "..RWWRRWWR..", "...WWRRWW...",
-                 "...WWRRWW...", "............"],
-                {"W": "#fff4d6", "Y": C["yellow"], "R": C["red"]}),
-    "robot": ([".....YY.....", ".....GG.....", "..GGGGGGGG..", ".GDDDDDDDDG.", ".GDYYDDYYDG.",
-               ".GDYYDDYYDG.", ".GDDDDDDDDG.", ".GDDGGGGDDG.", "..GGGGGGGG..", "GG.GGGGGG.GG",
-               "GG.GGGGGG.GG", "...GG..GG..."],
-              {"G": C["cyan"], "D": "#110b22", "Y": C["yellow"]}),
-    "lock": (["...GGGGGG...", "..GG....GG..", "..G......G..", "..G......G..", ".YYYYYYYYYY.",
-              ".YYYYYYYYYY.", ".YYYYDDYYYY.", ".YYYYDDYYYY.", ".YYYYYDYYYY.", ".YYYYYYYYYY.",
-              ".YYYYYYYYYY.", "............"],
-             {"G": C["grey"], "Y": "#8a84a3", "D": "#110b22"}),
-    "hat": (["............", "............", "...KKKKKK...", "...HKKKKK...", "...HKKKKK...",
-             "...HKKKKK...", "...HKKKKK...", "...PPPPPP...", "...HKKKKK...", ".KKKKKKKKKK.",
-             "KKKKKKKKKKKK", "............"],
-            {"K": C["purple"], "H": "#c9a6ff", "P": C["pink"]}),
-}
 
 # ── PIEZAS COMUNES ────────────────────────────────────────────────────────────
 DEFS = f"""<linearGradient id="gt" x1="0" y1="0" x2="0" y2="1">
@@ -379,126 +339,6 @@ def player() -> str:
     return svg(W, h, "".join(b), label, 30, 11)
 
 
-def scores(st: dict, today: str) -> str:
-    h = 300
-    rows = sorted([(st["contributions"], "CONTRIBUTIONS"), (st["active_days"], "ACTIVE DAYS"),
-                   (st["repos"], "PUBLIC REPOS"), (st["stars"], "STARS"),
-                   (st["followers"], "FOLLOWERS")], key=lambda r: -r[0])
-    b = []
-    b.append(big("HIGH SCORES", W / 2, 24, 4, "url(#gt)", "middle"))
-    cx = (170, 330, 500)
-    for x, t in zip(cx, ("RANK", "SCORE", "NAME")):
-        b.append(pix(t, x, 86, 2, C["dim"]))
-    cols = ["yellow", "pink", "cyan", "green", "purple"]
-    for i, ((val, name), rank) in enumerate(zip(rows, ("1ST", "2ND", "3RD", "4TH", "5TH"))):
-        y, col = 118 + i * 30, C[cols[i]]
-        attrs = ' class="blink"' if i == 0 else ""
-        b.append(f'<g{attrs}>' + pix(rank, cx[0], y, 2, col) + pix(f"{val:06d}", cx[1], y, 2, col)
-                 + pix(name, cx[2], y, 2, col) + "</g>")
-    b.append(pix(f"ACTIVITY: LAST 12 MONTHS · UPDATED {today}", W / 2, 272, 2, C["grey"], "middle"))
-    label = "HIGH SCORES · " + " · ".join(f"{n}: {v}" for v, n in rows)
-    return svg(W, h, "".join(b), label, 40, 21)
-
-
-def section(title: str, color: str, sub: str) -> str:
-    h = 64
-    b = []
-    b.append(big(f"▶ {title}", 28, 22, 3, C[color]))
-    b.append(pix(sub, W - 28, 26, 2, C["dim"], "end"))
-    return svg(W, h, "".join(b), f"{title} · {sub}", 14, len(title))
-
-
-def stage(cfg: dict, repo: dict | None) -> str:
-    h = 156
-    locked = repo is None
-    name = cfg["repo"].upper()
-    accent = C["grey"] if locked else C["cyan"]
-    b = []
-    keep(22, 22, 134, 134)
-    rows, pal = ICONS["lock" if locked else cfg["icon"]]
-    b.append(f'<rect x="22" y="22" width="112" height="112" fill="{C["panel"]}" stroke="{accent}" stroke-width="3"/>')
-    b.append(sprite(rows, pal, 30, 30, 8))
-    x0 = 158
-    b.append(pix(f"STAGE {cfg['stage']}" + (" · PRIVATE" if locked else ""), x0, 22, 2,
-                 C["grey"] if locked else C["pink"]))
-    b.append(big(name, x0, 44, 4, C["dim"] if locked else "url(#gt)", glow=not locked))
-    if locked:
-        b.append(pix("COMING SOON", W - 28, 52, 2, C["pink"], "end", ' class="blink"'))
-    else:
-        lang = (repo.get("language") or "CODE").upper()
-        col = {"TYPESCRIPT": "cyan", "PYTHON": "yellow"}.get(lang, "purple")
-        cw = tw(lang, 2) + 20
-        stars_txt = f"★ {repo['stargazers_count']}"
-        b.append(chip(lang, W - 28 - cw, 16, col)[0])
-        b.append(pix(stars_txt, W - 28 - cw - 16, 22, 2, C["yellow"], "end"))
-        b.append(pix("PLAY ▶", W - 28, 56, 2, C["green"], "end", ' class="blink"'))
-    for i, line in enumerate(wrap(cfg["desc"], 55)[:3]):
-        b.append(pix(line, x0, 88 + i * 22, 2, C["dim"] if locked else C["text"]))
-    label = f"STAGE {cfg['stage']} · {name} · {cfg['desc']}" + (" · PRIVATE, COMING SOON" if locked else "")
-    return svg(W, h, "".join(b), label, 26, len(name) * 7)
-
-
-def powerups(langs: Counter) -> str:
-    h = 232
-    b = []
-    keep(45, 152, 45 + 750, 170)
-    b.append(big("POWER-UPS", 28, 24, 4, C["green"]))
-    b.append(pix("INVENTORY", W - 28, 34, 2, C["dim"], "end"))
-    b.append(chip_row(POWERUPS, 80, center=W / 2))
-    # barra segmentada con los lenguajes del codigo publico
-    top = langs.most_common(4)
-    rest = sum(langs.values()) - sum(v for _, v in top)
-    if rest > 0:
-        top.append(("OTHER", rest))
-    total = sum(v for _, v in top) or 1
-    n = 50
-    raw = [v * n / total for _, v in top]
-    cnt = [int(r) for r in raw]
-    for i in sorted(range(len(raw)), key=lambda i: raw[i] - cnt[i], reverse=True)[: n - sum(cnt)]:
-        cnt[i] += 1
-    b.append(pix("PUBLIC CODE ON GITHUB", 45, 130, 2, C["dim"]))
-    x, k = 45, 0
-    for li, c in enumerate(cnt):
-        col = C[LANG_COLORS[li % len(LANG_COLORS)]]
-        for _ in range(c):
-            b.append(f'<rect class="in" style="animation-delay:{k * .03:.2f}s" x="{x}" y="152" '
-                     f'width="13" height="18" fill="{col}"/>')
-            x += 15
-            k += 1
-    legend = []
-    for li, (lang, v) in enumerate(top):
-        pct = v * 100 / total
-        legend.append((f"{lang.upper()} {round(pct)}%" if pct >= 1 else f"{lang.upper()} <1%",
-                       C[LANG_COLORS[li % len(LANG_COLORS)]]))
-    widths = [tw(t, 2) + 18 for t, _ in legend]
-    lx = W / 2 - (sum(widths) + 22 * (len(legend) - 1)) / 2
-    for (t, col), w in zip(legend, widths):
-        keep(lx, 190, lx + 12, 202)
-        b.append(f'<rect x="{lx:g}" y="190" width="12" height="12" fill="{col}"/>' + pix(t, lx + 18, 189, 2, col))
-        lx += w + 22
-    label = ("POWER-UPS · " + " · ".join(p for p, _ in POWERUPS) + " · Public code: "
-             + ", ".join(t for t, _ in legend))
-    return svg(W, h, "".join(b), label, 34, 5)
-
-
-def continue_card() -> str:
-    h = 196
-    cycle = 12
-    css = (f"@keyframes cd{{0%,{100 / cycle:.2f}%{{opacity:1}}{100 / cycle + .01:.2f}%,100%{{opacity:0}}}}"
-           f"@keyframes go{{0%,83.3%{{opacity:0}}83.4%,100%{{opacity:1}}}}"
-           f"@keyframes ct{{0%,83.3%{{opacity:1}}83.4%,100%{{opacity:0}}}}")
-    b = [f"<style>{css}</style>"]
-    b.append(f'<g style="animation:ct {cycle}s infinite">' + big("CONTINUE?", W / 2, 28, 5, C["pink"], "middle") + "</g>")
-    for i, d in enumerate("9876543210"):
-        op = "" if i == 0 else ' opacity="0"'
-        b.append(f'<g style="animation:cd {cycle}s infinite;animation-delay:{i - cycle}s"{op}>'
-                 + big(d, W / 2, 80, 8, "url(#gt)", "middle") + "</g>")
-    b.append(f'<g style="animation:go {cycle}s infinite" opacity="0">'
-             + big("GAME OVER", W / 2, 92, 5, C["red"], "middle") + "</g>")
-    b.append(pix("▼ INSERT COIN ▼", W / 2, 160, 2, C["text"], "middle", ' class="blink"'))
-    return svg(W, h, "".join(b), "CONTINUE? · INSERT COIN", 40, 3)
-
-
 def button(label: str, color: str) -> str:
     w, h = 260, 64
     col = C[color]
@@ -508,65 +348,22 @@ def button(label: str, color: str) -> str:
     return svg(w, h, body, label).replace(f'stroke="{C["line"]}"', f'stroke="{col}"', 1)
 
 
-# ── DATOS DE GITHUB ───────────────────────────────────────────────────────────
-def _get(url: str, token: str | None, data: bytes | None = None, raw: bool = False):
+# ── PREVIEW LOCAL ─────────────────────────────────────────────────────────────
+def _post_markdown(body: bytes, token: str | None) -> str:
     headers = {"User-Agent": "arcade-readme", "Accept": "application/vnd.github+json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, data=data, headers=headers)
+    req = urllib.request.Request("https://api.github.com/markdown", data=body, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
-        body = r.read().decode("utf-8")
-    return body if raw else json.loads(body)
-
-
-def contributions(token: str | None) -> tuple[int, int]:
-    """Total de contribuciones y dias con actividad en los ultimos 12 meses."""
-    if token:
-        q = ("query($l:String!){user(login:$l){contributionsCollection{contributionCalendar"
-             "{totalContributions weeks{contributionDays{contributionCount}}}}}}")
-        try:
-            res = _get("https://api.github.com/graphql", token,
-                       json.dumps({"query": q, "variables": {"l": USER}}).encode())
-            cal = res["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-            days = sum(1 for w in cal["weeks"] for d in w["contributionDays"] if d["contributionCount"] > 0)
-            return cal["totalContributions"], days
-        except Exception as exc:  # cae al HTML publico
-            print(f"GraphQL no disponible ({exc}); uso la pagina publica")
-    page = _get(f"https://github.com/users/{USER}/contributions", None, raw=True)
-    m = re.search(r"([\d,.]+)\s+contributions?\s+in the last year", page)
-    total = int(re.sub(r"\D", "", m.group(1))) if m else 0
-    days = len(re.findall(r'<td[^>]*data-level="[1-4]"', page))
-    return total, days
-
-
-def fetch(token: str | None) -> dict:
-    user = _get(f"https://api.github.com/users/{USER}", token)
-    repos = _get(f"https://api.github.com/users/{USER}/repos?per_page=100&type=owner", token)
-    own = [r for r in repos if not r["fork"]]
-    langs: Counter = Counter()
-    for r in own:
-        if r["name"].lower() != USER.lower():
-            langs.update(_get(r["languages_url"], token))
-    total, days = contributions(token)
-    return {"repos": user["public_repos"], "followers": user["followers"],
-            "stars": sum(r["stargazers_count"] for r in own), "contributions": total,
-            "active_days": days, "languages": langs, "by_name": {r["name"].lower(): r for r in repos}}
-
-
-# ── PREVIEW LOCAL ─────────────────────────────────────────────────────────────
-SNAKE_PLACEHOLDER = svg(W, 120, pix("SNAKE: GENERATED BY GITHUB ACTIONS", W / 2, 54, 2, C["dim"], "middle"),
-                        "snake placeholder")
+        return r.read().decode("utf-8")
 
 
 def preview(out: Path, readme: Path) -> None:
     """Renderiza el README con la API de markdown de GitHub y lo apunta a los SVG locales."""
     body = json.dumps({"text": readme.read_text(encoding="utf-8"), "mode": "gfm",
                        "context": f"{USER}/{USER}"}).encode()
-    rendered = _get("https://api.github.com/markdown", os.environ.get("GITHUB_TOKEN"), body, raw=True)
+    rendered = _post_markdown(body, os.environ.get("GITHUB_TOKEN"))
     rendered = re.sub(r"https://raw\.githubusercontent\.com/[^/]+/[^/]+/output/", "", rendered)
-    for name in ("snake-dark.svg", "snake-light.svg"):
-        if not (out / name).exists():
-            (out / name).write_text(SNAKE_PLACEHOLDER, encoding="utf-8")
     page = f"""<!doctype html><html><head><meta charset="utf-8"><title>Preview README</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.5.1/github-markdown-dark.min.css">
 <style>body{{background:#0d1117;margin:0}}
@@ -584,26 +381,15 @@ def main() -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    st = fetch(os.environ.get("GITHUB_TOKEN"))
-    today = dt.date.today().strftime("%Y-%m-%d")
     files = {
         "header.svg": header(),
         "player.svg": player(),
-        "scores.svg": scores(st, today),
-        "title-stages.svg": section("STAGE SELECT", "cyan", f"{len(STAGES)} STAGES · CLICK TO PLAY"),
-        "powerups.svg": powerups(st["languages"]),
-        "title-bonus.svg": section("BONUS STAGE", "pink", "CONTRIBUTIONS · LAST 12 MONTHS"),
-        "continue.svg": continue_card(),
     }
-    for cfg in STAGES:
-        repo = st["by_name"].get(cfg["repo"].lower())  # None si el repo no es publico
-        files[f"{cfg['file']}.svg"] = stage(cfg, repo)
     for fname, label, color in BUTTONS:
         files[f"{fname}.svg"] = button(label, color)
     for name, content in files.items():
         (out / name).write_text(content, encoding="utf-8")
-    print(f"{len(files)} SVG en {out}/ · {st['contributions']} contribuciones, "
-          f"{st['active_days']} dias activos, {st['repos']} repos")
+    print(f"{len(files)} SVG en {out}/")
     if args.preview:
         preview(out, Path(__file__).resolve().parent.parent / "README.md")
         print(f"Preview: {(out / 'preview.html').resolve()}")
